@@ -3,7 +3,7 @@
 | Address | Description |
 |:--- | :--- |
 | 0x0 | PCM data write |
-| 0x1 | PCM channel latch |
+| 0x1 | [PCM channel latch](#pcm-channel-latch) |
 | 0x2 | PCM register latch |
 | 0x3 | Unknown |
 | 0x4 | Unknown |
