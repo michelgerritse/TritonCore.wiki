@@ -1,26 +1,49 @@
-I wanted to share a bit of information I discovered while working on my YMW258F core. Most of the arcade systems that use this IC (which is also known as the Sega MultiPCM) only use the "documented" features of this chip. I say "documented" because as far as I know there is no official Yamaha information available, except from pin descriptions from various music systems (TG100, PSR510 etc etc). Most of the available information is coming from the OPL4 manual, as the PCM part of the OPL4 shares a lot of similarities with the YMW. The only game that uses some of the undocumented features of the YMW is Virtua Racing, but I will come back that this game later.
+# Address map
 
-First of all, lets start with the address map. As we know, there are 4 address lines (A0 - A3) giving 16 unique addresses. The following 3 address locations are known:
-0x0: PCM data write address
-0x1: PCM channel latch
-0x2: PCM register latch
+| Address | Description |
+|:--- | :--- |
+| 0x0 | PCM data write |
+| 0x1 | ## PCM channel latch |
+| 0x2 | PCM register latch |
+| 0x3 | Unknown |
+| 0x4 | Unknown |
+| 0x5 | Unknown |
+| 0x6 | Unknown |
+| 0x7 | Unknown |
+| 0x8 | Unknown |
+| 0x9 | Unknown |
+| 0xA | LDSP command register |
+| 0xB | Unknown |
+| 0xC | Unknown |
+| 0xD | Unknown |
+| 0xE | Unknown |
+| 0xF | Unknown |
 
-What is undocumented is the following address:
-0xD: LDSP command register
+> [!NOTE]
+> Hardware tests are needed to validate the unknown address locations
 
-You write 4 bytes of data to address 0xD, which will form a 32-bit command which gets send to the LDSP (YM3413). LSB first. More on the YM3413 can be found here:
-[viewtopic.php?t=5745](https://vgmrips.net/forum/viewtopic.php?t=5745)
+## PCM data write
 
-Out of the 16 addresses, only the function of 4 are known. Here is some speculation about the possible use of other addresses:
-- You can read/write from/to the sample ROM/RAM. This will require 3 bytes to form a 22-bit address, and a single byte to read or write data. The address is most likely an auto increment address. All of this will probably require 4 addresses.
-- The TG100 MIDI implementation mentions a global or master volume level. While this feature could have been fully implemented in software, it could also be a hardware feature similar to Total Level but instead applied to all 28 channels. This could require 1 address.
-- I have seen some writes to address 0x3 by Virtua Racing, with the data being 0x00. I couldn't make any sense of this.
-- Stadium Cross, Title Fight and the TG100 startup code write to address 0x9 with the data being 0x03. This could be the earlier mentioned master volume, could be a memory configuration register or it can be something else.
-- The YMW258 has a /DSPIC pin (DSP Initial Clear) directly connected to both /CRS and /IC pins on the YM3413 (in the case of at least the PSR510). It's possible this pin is software controlled.
+## PCM channel latch
 
-We should also consider some addresses are simply not used, but Yamaha must have had a good reason to provide a 4-bit address space.
+Channels are mirrored at every 0x20 address, this is used by Virtua Racing.
 
-# PCM register map:
+`ChannelNr &= 0x1F;`
+
+Here is how the channels are mapped:
+
+| Value | Channel Nr. | Value | Channel Nr. | Value | Channel Nr. | Value | Channel Nr. |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0x00 | 00 | 0x08 | 07 | 0x10 | 14 | 0x18 | 21 |
+| 0x01 | 01 | 0x09 | 08	| 0x11 | 15 | 0x19 | 22 |
+| 0x02 | 02 | 0x0A | 09	| 0x12 | 16 | 0x1A | 23 |
+| 0x03 | 03 | 0x0B | 10	| 0x13 | 17 | 0x1B | 24 |
+| 0x04 | 04 | 0x0C | 11	| 0x14 | 18 | 0x1C | 25 |
+| 0x05 | 05 | 0x0D | 12	| 0x15 | 19 | 0x1D | 26 |
+| 0x06 | 06 | 0x0E | 13	| 0x16 | 20 | 0x1E | 27 |
+| 0x07 | -- | 0x0F | --	| 0x17 | -- | 0x1F | -- |
+
+# PCM register map
 
 **PCM Register 0x00: Pan / DSP send level**
 b7-4: Pan pot level. Works as documented in the OPL4 manual
