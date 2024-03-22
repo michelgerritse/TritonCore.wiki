@@ -3,7 +3,7 @@
 | Address | Description |
 |:--- | :--- |
 | 0x0 | PCM data write |
-| 0x1 | ## PCM channel latch |
+| 0x1 | PCM channel latch |
 | 0x2 | PCM register latch |
 | 0x3 | Unknown |
 | 0x4 | Unknown |
@@ -26,7 +26,7 @@
 
 ## PCM channel latch
 
-Channels are mirrored at every 0x20 address, this is used by Virtua Racing.
+Writing to this address will select the channel to use. Channels are mirrored at every 0x20 address, this is used by Virtua Racing.
 
 `ChannelNr &= 0x1F;`
 
